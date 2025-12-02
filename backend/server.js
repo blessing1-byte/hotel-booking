@@ -17,7 +17,7 @@ app.use(clerkMiddleware())
 //API to listen webhook
 app.use("/api/clerk",clerkWebHook)
 
-app.get('/',(res,req)=> {
+app.get('/',(req,res)=> {
     res.send('API IS WORKING')
 })
 
