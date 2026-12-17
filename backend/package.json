@@ -4,9 +4,12 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "server": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "prisma generate",
+    "seed": "node prisma/seed.js",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
@@ -14,15 +17,22 @@
   "type": "module",
   "dependencies": {
     "@clerk/express": "^1.7.53",
+    "@prisma/client": "^6.19.3",
     "cloudinary": "^2.8.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
-    "mongoose": "^9.0.0",
     "multer": "^2.0.2",
+    "prisma": "^6.19.3",
+    "slugify": "^1.6.9",
     "svix": "^1.81.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
+  },
+  "nodemonConfig": {
+    "ignore": [
+      "uploads/*"
+    ]
   }
 }

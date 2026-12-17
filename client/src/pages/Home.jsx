@@ -1,21 +1,16 @@
-import React from 'react'
-import Hero from '../components/Hero'
-import FeaturedDestination from '../components/FeaturedDestination'
-import ServicesSection from '../components/ServicesSection'
-import Testimonial from '../components/Testimonial'
-import Footer from '../components/Footer'
+import Hero from "../components/Hero";
+import { FeaturedProperties, BrowseByCity, HowItWorks, LatestByPurpose, TrustStrip } from "../components/HomeSections";
 
-function Home() {
+export default function Home() {
   return (
     <>
-        <Hero/>
-        <FeaturedDestination/>
-        <ServicesSection/>
-        <Testimonial/>
-        
-      
+      <Hero />
+      <TrustStrip />
+      <FeaturedProperties />
+      <BrowseByCity />
+      <LatestByPurpose purpose="RENT" title="Latest homes for rent" subTitle="Fresh rental listings, updated daily." />
+      <HowItWorks />
+      <LatestByPurpose purpose="SALE" title="Latest homes for sale" subTitle="Houses, flats and land with verified titles." />
     </>
-  )
+  );
 }
-
-export default Home

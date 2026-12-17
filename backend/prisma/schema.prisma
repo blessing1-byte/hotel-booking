@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Purpose {
+  SALE
+  RENT
+  SHORTLET
+  LEASE
+}
+
+enum PricePeriod {
+  TOTAL
+  YEAR
+  MONTH
+  NIGHT
+}
+
+enum Furnishing {
+  UNFURNISHED
+  SEMI
+  FURNISHED
+}
+
+enum ListingStatus {
+  DRAFT
+  PUBLISHED
+  SOLD
+  LET
+}
+
+enum EnquiryStatus {
+  NEW
+  READ
+  REPLIED
+}
+
+enum InspectionStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  COMPLETED
+}
+
+model User {
+  id          String       @id // Clerk user id
+  name        String
+  email       String       @unique
+  image       String?
+  phone       String?
+  role        Role         @default(USER)
+  properties  Property[]
+  favourites  Favourite[]
+  enquiries   Enquiry[]
+  inspections Inspection[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Property {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  description     String
+  purpose         Purpose
+  propertyType    String
+  price           BigInt // in Naira
+  pricePeriod     PricePeriod   @default(TOTAL)
+  state           String
+  city            String
+  area            String?
+  address         String?
+  lat             Float?
+  lng             Float?
+  bedrooms        Int           @default(0)
+  bathrooms       Int           @default(0)
+  toilets         Int           @default(0)
+  sizeSqm         Int?
+  furnishing      Furnishing    @default(UNFURNISHED)
+  serviced        Boolean       @default(false)
+  newlyBuilt      Boolean       @default(false)
+  titleDocument   String?
+  features        String[]      @default([])
+  images          String[]      @default([])
+  status          ListingStatus @default(DRAFT)
+  featured        Boolean       @default(false)
+  verified        Boolean       @default(false)
+  contactPhone    String?
+  contactWhatsapp String?
+  views           Int           @default(0)
+  createdById     String?
+  createdBy       User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  favourites      Favourite[]
+  enquiries       Enquiry[]
+  inspections     Inspection[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, purpose, state])
+  @@index([price])
+  @@index([createdAt])
+}
+
+model Favourite {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, propertyId])
+}
+
+model Enquiry {
+  id         String        @id @default(cuid())
+  propertyId String
+  property   Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name       String
+  email      String
+  phone      String?
+  message    String
+  status     EnquiryStatus @default(NEW)
+  createdAt  DateTime      @default(now())
+}
+
+model Inspection {
+  id         String           @id @default(cuid())
+  propertyId String
+  property   Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime
+  timeSlot   String
+  phone      String?
+  note       String?
+  status     InspectionStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+}

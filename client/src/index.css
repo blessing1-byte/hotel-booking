@@ -1,10 +1,50 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
 @import "tailwindcss";
-*{
+@import "leaflet/dist/leaflet.css";
+
+* {
   font-family: "Outfit", sans-serif;
 }
 
-.font-rubki{
-  font-family: "Rubik";
+.font-Rubik, .font-rubik {
+  font-family: "Rubik", sans-serif;
+}
+
+/* Price labels on the results map */
+.price-pin {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  background: #fff;
+  color: #064e3b;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+  transform: translateX(-50%);
+  margin-left: 30px;
+}
+.price-pin small { font-weight: 400; opacity: 0.7; }
+.price-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+.price-pin.active { background: #047857; color: #fff; border-color: #047857; z-index: 1000; }
+.price-pin.active::after { border-top-color: #047857; }
+.leaflet-container { font-family: "Outfit", sans-serif; z-index: 0; }
+.leaflet-popup-content { margin: 10px; }
+
+/* Admin area: email-only Clerk sign in / sign up (no Google button or "or" divider).
+   The class is added to <body> by AdminLayout while an /admin page is open. */
+body.admin-auth .cl-socialButtonsRoot,
+body.admin-auth .cl-dividerRow {
+  display: none !important;
 }
