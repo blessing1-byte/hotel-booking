@@ -1,0 +1,45 @@
+name: build-and-lint
+
+#trigger  "on" defines when the worflow should run
+on:
+  push: 
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  build-and-lint:
+    runs-on: ubuntu-latest
+  
+  steps:
+  #so that github runner have access to your files
+   - name: Checkout repo
+     uses: actions/checkout@v3
+
+   - name: Setup Node
+     uses: actions/setup-node@v3
+     with:
+      node-version: 20
+
+   - name: Install backend dependencies
+     working-directory: server
+     run: npm ci
+
+   - name: Install frontend dependencies
+     working-directory: client
+     run: npm ci
+
+   - name: Lint backend
+     working-directory: server
+     run: npm rn lint -- --max-warnings=0
+
+   - name: Lint frontend
+     working-directory: client
+     run: npm rn lint -- --max-warnings=0
+
+   - name: Install backend dependencies
+     run: docker build -t backend ./server
+
+   - name: Build frontend image
+     run: docker build -t frontend ./client
+

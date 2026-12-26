@@ -7,7 +7,7 @@ echo "commit messge cannot be empty"
 exit 1
 
 else 
-git add .
+git add . 
 git commit -m "$message"
 git push origin main 
 fi

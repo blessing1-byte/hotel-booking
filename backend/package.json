@@ -9,7 +9,10 @@
     "postinstall": "prisma generate",
     "seed": "node prisma/seed.js",
     "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "lint": "eslint . --ext .js",
+    "lint:fix": "eslint . --ext .js  --fix",
+    "format": "prettier --write ."
   },
   "keywords": [],
   "author": "",
@@ -28,7 +31,9 @@
     "svix": "^1.81.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "eslint": "^10.17.0",
+    "nodemon": "^3.1.11",
+    "prettier": "^3.10.3"
   },
   "nodemonConfig": {
     "ignore": [

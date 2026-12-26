@@ -1,9 +1,9 @@
-import { v2 as cloudinary } from "cloudinary";
+import { v2 as cloudinary } from 'cloudinary';
 
 export const cloudinaryConfigured = Boolean(
   process.env.CLOUDINARY_CLOUD_NAME &&
-    process.env.CLOUDINARY_API_KEY &&
-    process.env.CLOUDINARY_API_SECRET
+  process.env.CLOUDINARY_API_KEY &&
+  process.env.CLOUDINARY_API_SECRET,
 );
 
 if (cloudinaryConfigured) {
@@ -14,11 +14,15 @@ if (cloudinaryConfigured) {
   });
 }
 
-export const uploadBuffer = (buffer, folder = "properties") =>
+export const uploadBuffer = (buffer, folder = 'properties') =>
   new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: "image", transformation: [{ width: 1600, crop: "limit", quality: "auto", fetch_format: "auto" }] },
-      (err, result) => (err ? reject(err) : resolve(result.secure_url))
+      {
+        folder,
+        resource_type: 'image',
+        transformation: [{ width: 1600, crop: 'limit', quality: 'auto', fetch_format: 'auto' }],
+      },
+      (err, result) => (err ? reject(err) : resolve(result.secure_url)),
     );
     stream.end(buffer);
   });

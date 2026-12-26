@@ -1,6 +1,6 @@
-import { Webhook } from "svix";
-import prisma from "../configs/prisma.js";
-import { upsertFromClerk } from "../middleware/auth.js";
+import { Webhook } from 'svix';
+import prisma from '../configs/prisma.js';
+import { upsertFromClerk } from '../middleware/auth.js';
 
 // Webhook payloads use snake_case; map to the SDK's camelCase shape.
 const fromWebhook = (d) => ({
@@ -10,7 +10,10 @@ const fromWebhook = (d) => ({
   username: d.username,
   imageUrl: d.image_url,
   primaryEmailAddressId: d.primary_email_address_id,
-  emailAddresses: (d.email_addresses || []).map((e) => ({ id: e.id, emailAddress: e.email_address })),
+  emailAddresses: (d.email_addresses || []).map((e) => ({
+    id: e.id,
+    emailAddress: e.email_address,
+  })),
   publicMetadata: d.public_metadata || {},
 });
 
@@ -18,27 +21,27 @@ const fromWebhook = (d) => ({
 const clerkWebHook = async (req, res) => {
   try {
     const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
-    const payload = req.body.toString("utf8");
+    const payload = req.body.toString('utf8');
     const { data, type } = whook.verify(payload, {
-      "svix-id": req.headers["svix-id"],
-      "svix-timestamp": req.headers["svix-timestamp"],
-      "svix-signature": req.headers["svix-signature"],
+      'svix-id': req.headers['svix-id'],
+      'svix-timestamp': req.headers['svix-timestamp'],
+      'svix-signature': req.headers['svix-signature'],
     });
 
     switch (type) {
-      case "user.created":
-      case "user.updated":
+      case 'user.created':
+      case 'user.updated':
         await upsertFromClerk(fromWebhook(data));
         break;
-      case "user.deleted":
+      case 'user.deleted':
         await prisma.user.deleteMany({ where: { id: data.id } });
         break;
       default:
         break;
     }
-    res.json({ success: true, message: "Webhook received" });
+    res.json({ success: true, message: 'Webhook received' });
   } catch (error) {
-    console.log("Webhook error:", error.message);
+    console.log('Webhook error:', error.message);
     res.status(400).json({ success: false, message: error.message });
   }
 };
