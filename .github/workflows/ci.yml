@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-latest
   
   steps:
-  #so that github runner have access to your files
    - name: Checkout repo
      uses: actions/checkout@v3
 
