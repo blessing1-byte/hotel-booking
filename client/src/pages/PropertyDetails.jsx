@@ -71,20 +71,21 @@ function Gallery({ images, title }) {
 function EnquiryForm({ property }) {
   const { me } = useApp();
   const api = useApi();
-  const [form, setForm] = useState({ name: "", email: "", phone: "", message: `Hello, I'm interested in "${property.title}". Is it still available?` });
+  const [form, setForm] = useState({ name: null, email: null, phone: null, message: `Hello, I'm interested in "${property.title}". Is it still available?` });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-
-  useEffect(() => {
-    if (me) setForm((f) => ({ ...f, name: f.name || me.name, email: f.email || me.email, phone: f.phone || me.phone || "" }));
-  }, [me]);
+  const values = {
+    name: form.name ?? me?.name ?? "",
+    email: form.email ?? me?.email ?? "",
+    phone: form.phone ?? me?.phone ?? "",
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     setSending(true);
     try {
       // Works signed in or out: the token is simply omitted for guests.
-      await api("/enquiries", { method: "POST", body: { ...form, propertyId: property.id } });
+      await api("/enquiries", { method: "POST", body: { ...form, ...values, propertyId: property.id } });
       setSent(true);
       toast.success("Enquiry sent — we'll get back to you shortly");
     } catch (err) {
@@ -97,9 +98,9 @@ function EnquiryForm({ property }) {
   if (sent) return <p className="text-sm text-emerald-700 bg-emerald-50 rounded-lg p-3 flex gap-2"><Check className="w-4 h-4 mt-0.5" /> Thanks! Your enquiry has been sent.</p>;
   return (
     <form onSubmit={submit} className="space-y-2">
-      <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={input} />
-      <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className={input} />
-      <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone (optional)" className={input} />
+      <input required value={values.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={input} />
+      <input required type="email" value={values.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className={input} />
+      <input value={values.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone (optional)" className={input} />
       <textarea required rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={input} />
       <button disabled={sending} className="w-full bg-gray-900 hover:bg-black text-white rounded-lg py-2.5 text-sm font-medium cursor-pointer disabled:opacity-60">
         {sending ? "Sending…" : "Send enquiry"}
@@ -111,7 +112,7 @@ function EnquiryForm({ property }) {
 function InspectionModal({ property, onClose }) {
   const api = useApi();
   const { me } = useApp();
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const [tomorrow] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   const [form, setForm] = useState({ date: tomorrow, timeSlot: TIME_SLOTS[0], phone: me?.phone || "", note: "" });
   const [saving, setSaving] = useState(false);
 
@@ -167,14 +168,24 @@ function InspectionModal({ property, onClose }) {
 export default function PropertyDetails() {
   const { slug } = useParams();
   const { favouriteIds, toggleFavourite, isSignedIn, openSignIn } = useApp();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
+  const [result, setResult] = useState(null);
   const [booking, setBooking] = useState(false);
 
+  const currentResult = result?.slug === slug ? result : null;
+  const data = currentResult?.data ?? null;
+  const error = currentResult?.error ?? "";
+
   useEffect(() => {
-    setData(null);
+    let cancelled = false;
     window.scrollTo(0, 0);
-    publicApi(`/properties/${slug}`).then(setData).catch((e) => setError(e.message));
+    publicApi(`/properties/${slug}`)
+      .then((response) => {
+        if (!cancelled) setResult({ slug, data: response, error: "" });
+      })
+      .catch((e) => {
+        if (!cancelled) setResult({ slug, data: null, error: e.message });
+      });
+    return () => { cancelled = true; };
   }, [slug]);
 
   if (error) return (

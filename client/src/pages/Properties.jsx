@@ -124,9 +124,8 @@ const headingFor = (params) => {
 
 export default function Properties() {
   const [params, setParams] = useSearchParams();
-  const [data, setData] = useState(null);
+  const [result, setResult] = useState(null);
   const [mapItems, setMapItems] = useState([]);
-  const [error, setError] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const view = params.get("view") === "map" ? "map" : "list";
   const page = Number(params.get("page") || 1);
@@ -145,11 +144,21 @@ export default function Properties() {
     return q.toString();
   }, [params]);
 
+  const currentResult = result?.query === apiQuery ? result : null;
+  const data = currentResult?.data ?? null;
+  const error = currentResult?.error ?? "";
+
   useEffect(() => {
-    setData(null);
-    setError("");
-    publicApi(`/properties?${apiQuery}`).then(setData).catch((e) => { setError(e.message); setData({ items: [], total: 0, pages: 1 }); });
+    let cancelled = false;
+    publicApi(`/properties?${apiQuery}`)
+      .then((response) => {
+        if (!cancelled) setResult({ query: apiQuery, data: response, error: "" });
+      })
+      .catch((e) => {
+        if (!cancelled) setResult({ query: apiQuery, data: { items: [], total: 0, pages: 1 }, error: e.message });
+      });
     window.scrollTo(0, 0);
+    return () => { cancelled = true; };
   }, [apiQuery]);
 
   useEffect(() => {

@@ -11,15 +11,28 @@ import { Phone, MessageCircle, Mail } from "../../components/Icons";
 export default function Inspections() {
   const api = useApi();
   const [status, setStatus] = useState("PENDING");
-  const [items, setItems] = useState(null);
-  const load = () => api(`/admin/inspections${status ? `?status=${status}` : ""}`).then((d) => setItems(d.items)).catch((e) => { toast.error(e.message); setItems([]); });
-  useEffect(() => { setItems(null); load(); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [result, setResult] = useState(null);
+  const [reload, setReload] = useState(0);
+  const items = result?.status === status ? result.items : null;
+
+  useEffect(() => {
+    let cancelled = false;
+    api(`/admin/inspections${status ? `?status=${status}` : ""}`)
+      .then((data) => {
+        if (!cancelled) setResult({ status, items: data.items });
+      })
+      .catch((e) => {
+        toast.error(e.message);
+        if (!cancelled) setResult({ status, items: [] });
+      });
+    return () => { cancelled = true; };
+  }, [api, reload, status]);
 
   const update = async (id, s) => {
     try {
       await api(`/admin/inspections/${id}`, { method: "PATCH", body: { status: s } });
       toast.success(`Marked ${s.toLowerCase()}`);
-      load();
+      setReload((count) => count + 1);
     } catch (e) {
       toast.error(e.message);
     }

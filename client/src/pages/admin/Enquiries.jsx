@@ -11,14 +11,28 @@ import { Mail, Phone, MessageCircle } from "../../components/Icons";
 export default function Enquiries() {
   const api = useApi();
   const [status, setStatus] = useState("");
-  const [items, setItems] = useState(null);
-  const load = () => api(`/admin/enquiries${status ? `?status=${status}` : ""}`).then((d) => setItems(d.items)).catch((e) => { toast.error(e.message); setItems([]); });
-  useEffect(() => { setItems(null); load(); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [result, setResult] = useState(null);
+  const items = result?.status === status ? result.items : null;
+
+  useEffect(() => {
+    let cancelled = false;
+    api(`/admin/enquiries${status ? `?status=${status}` : ""}`)
+      .then((data) => {
+        if (!cancelled) setResult({ status, items: data.items });
+      })
+      .catch((e) => {
+        toast.error(e.message);
+        if (!cancelled) setResult({ status, items: [] });
+      });
+    return () => { cancelled = true; };
+  }, [api, status]);
 
   const update = async (id, s) => {
     try {
       await api(`/admin/enquiries/${id}`, { method: "PATCH", body: { status: s } });
-      setItems((list) => list.map((e) => (e.id === id ? { ...e, status: s } : e)));
+      setResult((current) => current?.status === status
+        ? { ...current, items: current.items.map((e) => (e.id === id ? { ...e, status: s } : e)) }
+        : current);
     } catch (e) {
       toast.error(e.message);
     }

@@ -4,18 +4,10 @@ import L from "leaflet";
 import { Link } from "react-router-dom";
 import { compactNaira, PERIOD_SUFFIX, locationLine } from "../lib/format";
 import { NIGERIA_CENTER } from "../data/nigeria";
+import { pinIcon } from "./mapIcons";
 
 const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-
-// Leaflet's default PNG marker breaks under bundlers, so use an inline SVG pin.
-export const pinIcon = L.divIcon({
-  className: "",
-  html: `<svg width="34" height="44" viewBox="0 0 34 44" xmlns="http://www.w3.org/2000/svg"><path d="M17 0C7.6 0 0 7.6 0 17c0 12.7 17 27 17 27s17-14.3 17-27C34 7.6 26.4 0 17 0z" fill="#047857"/><circle cx="17" cy="17" r="6.5" fill="#fff"/></svg>`,
-  iconSize: [34, 44],
-  iconAnchor: [17, 44],
-  popupAnchor: [0, -40],
-});
 
 const priceIcon = (p, active) =>
   L.divIcon({
@@ -96,10 +88,7 @@ export function LocationPicker({ lat, lng, onChange, fallbackCenter, searchHint 
   const [searching, setSearching] = useState(false);
   const [viewCenter, setViewCenter] = useState(null);
   const hasPin = lat != null && lng != null && lat !== "" && lng !== "";
-
-  useEffect(() => {
-    if (!hasPin && fallbackCenter) setViewCenter(fallbackCenter);
-  }, [fallbackCenter?.[0], fallbackCenter?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const center = viewCenter || fallbackCenter;
 
   const search = async (e) => {
     e?.preventDefault();
@@ -155,7 +144,7 @@ export function LocationPicker({ lat, lng, onChange, fallbackCenter, searchHint 
         <MapContainer center={hasPin ? [lat, lng] : fallbackCenter || NIGERIA_CENTER} zoom={hasPin ? 15 : 11} className="h-full w-full">
           <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
           <ClickToSet onChange={onChange} />
-          {viewCenter && <Recenter center={viewCenter} zoom={hasPin ? 16 : 12} />}
+          {center && <Recenter center={center} zoom={hasPin ? 16 : 12} />}
           {hasPin && (
             <Marker
               position={[lat, lng]}

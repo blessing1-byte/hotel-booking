@@ -27,20 +27,19 @@ export default function Navbar() {
   const navigate = useNavigate();
   const { isSignedIn, isAdmin, openSignIn } = useApp();
   const isHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(!isHome);
+  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!isHome) return setScrolled(true);
+    if (!isHome) return;
     const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
 
-  useEffect(() => setMenuOpen(false), [pathname, search]);
-
   const solid = scrolled || !isHome;
+  const closeMenu = () => setMenuOpen(false);
   const linkCls = (active) =>
     `text-[15px] transition-colors ${solid ? (active ? "text-emerald-700 font-medium" : "text-gray-700 hover:text-emerald-700") : "text-white/90 hover:text-white"}`;
   const isActive = (path) => pathname + search === path;
@@ -85,12 +84,12 @@ export default function Navbar() {
         <button className="absolute top-4 right-4 p-2 cursor-pointer" onClick={() => setMenuOpen(false)} aria-label="Close menu">
           <X className="w-6 h-6" />
         </button>
-        {navLinks.map((l) => (<Link key={l.name} to={l.path}>{l.name}</Link>))}
-        <Link to="/properties">All properties</Link>
-        {isSignedIn && <Link to="/saved">Saved properties</Link>}
-        {isSignedIn && <Link to="/my-inspections">My inspections</Link>}
+        {navLinks.map((l) => (<Link key={l.name} to={l.path} onClick={closeMenu}>{l.name}</Link>))}
+        <Link to="/properties" onClick={closeMenu}>All properties</Link>
+        {isSignedIn && <Link to="/saved" onClick={closeMenu}>Saved properties</Link>}
+        {isSignedIn && <Link to="/my-inspections" onClick={closeMenu}>My inspections</Link>}
         {isAdmin && (
-          <button onClick={() => navigate("/admin")} className="border border-gray-300 px-5 py-2 rounded-full text-base cursor-pointer">Admin panel</button>
+          <button onClick={() => { closeMenu(); navigate("/admin"); }} className="border border-gray-300 px-5 py-2 rounded-full text-base cursor-pointer">Admin panel</button>
         )}
         {!isSignedIn && (
           <button onClick={() => openSignIn()} className="bg-emerald-700 text-white px-8 py-2.5 rounded-full cursor-pointer">Sign in</button>
