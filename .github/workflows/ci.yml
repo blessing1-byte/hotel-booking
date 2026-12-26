@@ -11,34 +11,34 @@ jobs:
   build-and-lint:
     runs-on: ubuntu-latest
   
-  steps:
-   - name: Checkout repo
-     uses: actions/checkout@v3
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
 
-   - name: Setup Node
-     uses: actions/setup-node@v3
-     with:
-      node-version: 20
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
 
-   - name: Install backend dependencies
-     working-directory: server
-     run: npm ci
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
 
-   - name: Install frontend dependencies
-     working-directory: client
-     run: npm ci
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
 
-   - name: Lint backend
-     working-directory: server
-     run: npm rn lint -- --max-warnings=0
+      - name: Lint backend
+        working-directory: server
+        run: npm rn lint -- --max-warnings=0
 
-   - name: Lint frontend
-     working-directory: client
-     run: npm rn lint -- --max-warnings=0
+      - name: Lint frontend
+        working-directory: client
+        run: npm rn lint -- --max-warnings=0
 
-   - name: Install backend dependencies
-     run: docker build -t backend ./server
+      - name: Install backend dependencies
+        run: docker build -t backend ./server
 
-   - name: Build frontend image
-     run: docker build -t frontend ./client
+      - name: Build frontend image
+        run: docker build -t frontend ./client
 
