@@ -36,7 +36,7 @@ jobs:
         working-directory: client
         run: npm run lint -- --max-warnings=0
 
-      - name: Install backend dependencies
+      - name: Build backend image
         run: docker build -t backend ./backend
 
       - name: Build frontend image
