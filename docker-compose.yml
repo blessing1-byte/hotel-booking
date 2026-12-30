@@ -12,7 +12,7 @@ services:
     build: 
      context: ./client
      args:
-       VITE_API_URL: http://16.171.140.245:5000/api
+       VITE_API_URL: http://16.171.140.245:5000
        VITE_CLERK_PUBLISHABLE_KEY: pk_test_YW11c2VkLWJlYWdsZS00NzguY2xlcmsuYWNjb3VudHMuZGV2JA
     container_name: frontend
     restart: always
