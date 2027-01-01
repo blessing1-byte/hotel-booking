@@ -50,26 +50,28 @@ jobs:
       - name: Checkout (optional)
         uses: actions/checkout@v4
 
-      -  name: Add EC2 host to known_hosts
-         run: |
+      - name: Add EC2 host to known_hosts
+        run: |
           mkdir -p ~/.ssh
           ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
-         env:
+        env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
         
-      -  name: Write SSH key
-         run: |
-            echo "${EC2_KEY}" > ec2_key.pem
+      - name: Write SSH key
+        env:
+          EC2_KEY: ${{ secrets.EC2_KEY}}
+        run: |
+            printf '%s\n "$EC2_KEY" > ec2_key.pem'
             chmod 600 ec2_key.pem
 
-      -  name: Deploy on EC2 (git pull + docker compose up -d --build)
-         env:
+      - name: Deploy to EC2 (git pull + docker compose up -d --build)
+        env:
             EC2_HOST: ${{ secrets.EC2_HOST }}
             EC2_USER: ${{ secrets.EC2_USER }}
             EC2_APP_DIR: ${{ secrets.EC2_APP_DIR }}
-         run: |
+        run: |
           ssh -i ec2_key.pem ${EC2_USER}@${EC2_HOST} << EOF
-            set -ec2_key
+            set -e
             cd "${EC2_APP_DIR}"
 
             git fetch --all
@@ -77,7 +79,13 @@ jobs:
 
             docker compose up -d --build
 
-            docker image prune -fetch
+            docker image prune -f
 
             docker compose push
           EOF
+
+# Your current architecture is:
+# 1. GitHub Actions connects to EC2.
+# 2. EC2 pulls your latest source code from GitHub.
+# 3. EC2 builds Docker images locally.
+# 4. EC2 starts the updated containers.
